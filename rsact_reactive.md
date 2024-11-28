@@ -190,8 +190,9 @@ Tracking `MaybeReactive` value with `Inert` or derived signal value does nothing
 `MaybeSignal` is much smarter than `MaybeReactive`, it is a mutable optionally reactive type, and implements both `ReadSignal` and `WriteSignal`. While `ReadSignal` is similar to `MaybeReactive`, `WriteSignal` sets inert in place and for signals writes its value, but `SignalSetter` does this thing. When `SignalSetter::setter` is called with inert value `MaybeSignal`, it just updates `MaybeSignal`, whereas passing reactive value, `MaybeSignal` is converted into signal in place, becoming reactive. 
 So you effectively store your plain data, and only in case user want it to depend on some reactive state, it turns into signal.
 This table shows all cases of using `SignalSetter` on a `MaybeSignal`:
-| Source type <br> Inner type | `Inert` | `Signal` | `Memo` | `MemoChain` | Derived signal |
-| ------------------------ | ------- | -------- | ------ | ----------- | -------------- |
+| Inner type | `Inert` | `Signal` | `Memo` | `MemoChain` | Derived signal |
+| ---------- | ------- | -------- | ------ | ----------- | -------------- |
+| Source type |   |   |   |   |   |
 | `Inert` | Set once | Becomes reactive, subscribes to updates | --//-- | --//-- | Set by derived signal result once |
 | `Signal` | Set once | Subscribes to updates, updated reactively | --//-- | --//-- | Set by derived signal result once |
 
