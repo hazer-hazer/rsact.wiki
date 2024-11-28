@@ -189,6 +189,11 @@ Tracking `MaybeReactive` value with `Inert` or derived signal value does nothing
 
 `MaybeSignal` is much smarter than `MaybeReactive`, it is a mutable optionally reactive type, and implements both `ReadSignal` and `WriteSignal`. While `ReadSignal` is similar to `MaybeReactive`, `WriteSignal` sets inert in place and for signals writes its value, but `SignalSetter` does this thing. When `SignalSetter::setter` is called with inert value `MaybeSignal`, it just updates `MaybeSignal`, whereas passing reactive value, `MaybeSignal` is converted into signal in place, becoming reactive. 
 So you effectively store your plain data, and only in case user want it to depend on some reactive state, it turns into signal.
+This table shows all cases of using `SignalSetter` on a `MaybeSignal`:
+| Inner type \ Source type | `Inert` | `Signal` | `Memo` | `MemoChain` | Derived signal |
+| ------------------------ | ------- | -------- | ------ | ----------- | -------------- |
+| `Inert` | Set once | Becomes reactive, subscribes to updates | --//-- | --//-- | Set by derived signal result once |
+| `Signal` | Set once | Subscribes to updates, updated reactively | --//-- | --//-- | Set by derived signal result once |
 
 <!-- Though `MaybeReactive` should be general storage for any optionally reactive value, it is not possible to implement such conversions that user is never required to explicitly state if type is actually reactive. This is because we cannot make all types except reactive ones to be inert (without auto traits unstable feature). To solve this, there's special derive macro `IntoMaybeReactive`, by applying `#[derive(IntoMaybeReactive)]` attribute on a type you add an implementation to convert it into inert `MaybeReactive`.
 It is common in `rsact_ui` to accept some `impl Into<MaybeReactive<T>>`, i.e., some possibly reactive value, but sometimes `T` requires conversion, being `T: Into<U>`. And in such case, user needs to explicitly mark value as `Inert` if not passing a signal, -->
