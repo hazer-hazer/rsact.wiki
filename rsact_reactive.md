@@ -204,7 +204,7 @@ By conversions I mean both custom specifications like `IntoMemo` and Rust core `
 | `Signal<T>` | `IntoMemo` | `Memo<T>` | Same as `signal.map(|value| value.get_cloned())` |
 | `Signal<T>` | `IntoSignal` | `Signal<T>` | Does nothing |
 | `Memo<T>` | `IntoMemo` | `Memo<T>` | Does nothing |
-| `Fn() -> T` | `IntoMemo | `Memo<T>` | Creates memo from provided function |
+| `Fn() -> T` | `IntoMemo] | `Memo<T>` | Creates memo from provided function |
 
 ## What is behind runtime?
 
