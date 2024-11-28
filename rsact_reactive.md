@@ -22,7 +22,7 @@ assert!(signal.with(|value| *value == 123));
 ```
 
 To write signal value, there are `set` and `update` methods.
-```
+```rust
 signal.set(69);
 signal.update(|value| *value = 69); // does the same
 ```
@@ -181,18 +181,30 @@ Though, there're some limitations of course:
 - Unlike `Signal` and `Memo`, `MaybeReactive` is not `Copy`-type as `Inert` isn't always and derived signals are not.
 - `MaybeReactive<T>` requires `T` to be `PartialEq` so it possible to store `Memo`.
 
+`MaybeReactive` implements `ReadSignal` and `SignalMap` traits, so you can treat as a signal type.
+Tracking `MaybeReactive` value with `Inert` or derived signal value does nothing, when you call `track`, `get`, `with`, etc.
+`SignalMap` works same for reactive types, and mapping `Inert` becomes `MaybeReactive` with derived signal function mapper.
+
+### `MaybeSignal`
+
+`MaybeSignal` is much smarter than `MaybeReactive`, it is a mutable optionally reactive type, and implements both `ReadSignal` and `WriteSignal`. While `ReadSignal` is similar to `MaybeReactive`, `WriteSignal` sets inert in place and for signals writes its value, but `SignalSetter` does this thing. When `SignalSetter::setter` is called with inert value `MaybeSignal`, it just updates `MaybeSignal`, whereas passing reactive value, `MaybeSignal` is converted into signal in place, becoming reactive. 
+So you effectively store your plain data, and only in case user want it to depend on some reactive state, it turns into signal.
+
+<!-- Though `MaybeReactive` should be general storage for any optionally reactive value, it is not possible to implement such conversions that user is never required to explicitly state if type is actually reactive. This is because we cannot make all types except reactive ones to be inert (without auto traits unstable feature). To solve this, there's special derive macro `IntoMaybeReactive`, by applying `#[derive(IntoMaybeReactive)]` attribute on a type you add an implementation to convert it into inert `MaybeReactive`.
+It is common in `rsact_ui` to accept some `impl Into<MaybeReactive<T>>`, i.e., some possibly reactive value, but sometimes `T` requires conversion, being `T: Into<U>`. And in such case, user needs to explicitly mark value as `Inert` if not passing a signal, -->
+
 ## Conversions
 
 By conversions I mean both custom specifications like `IntoMemo` and Rust core `Into`/`From` traits. 
 `rsact_reactive` includes a lot of conversion simplification: `Signals` are convertible into `Memo`s, functions like derived signals are convertible into `Memo`s and so on.
 
-// TODO: Make a table for `Signal`, `Memo`, `MaybeReactive`, `MaybeSignal`
 
-For `Memo` we have `IntoMemo` trait applying such conversions:
-- `Signal<T>` converts into memo if `T` is `Clone`, making `signal.map(|value| value.clone())`
-- `Memo<T>` converting into memo does nothing, i.e., just stays itself, as there's no need to create new memo
-
-For `Signal` there's `IntoSignal`
+| Type | Conversion | Output | Comment |
+| ---- | ---------- | ------ | ------- |
+| `Signal<T>` | `IntoMemo` | `Memo<T>` | Same as `signal.map(|value| value.get_cloned())` |
+| `Signal<T>` | `IntoSignal` | `Signal<T>` | Does nothing |
+| `Memo<T>` | `IntoMemo` | `Memo<T>` | Does nothing |
+| `Fn() -> T` | `IntoMemo | `Memo<T>` | Creates memo from provided function |
 
 ## What is behind runtime?
 
