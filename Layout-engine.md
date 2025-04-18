@@ -1,0 +1,1 @@
+This are my drafts and thoughts targeting 
