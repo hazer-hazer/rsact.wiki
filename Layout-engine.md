@@ -23,9 +23,9 @@ Named so to avoid conflicts with `Box` type in rust, but actually similar to CSS
 
 Let's specify base rules for layouts and correct behavior of auto-sizing cases.
 
-- Rule #1: Having `Zero` layout wherever in tree should not influence sizes and positions of other nodes.
-- Rule #2: Fixed-size nodes always have higher sizing precedence when auto-sized nodes, latter must never overlap Fixed-size nodes
-- Rule #3: Users should get what they set: sizes (including gaps, padding, spaces) must not shrink until user set it to shrink.
+- __Rule #1__: *Having `Zero` layout wherever in tree should not influence sizes and positions of other nodes.*
+- __Rule #2__: *Fixed-size nodes always have higher sizing precedence when auto-sized nodes, latter must never overlap Fixed-size nodes*
+- __Rule #3__: *Users should get what they set: sizes (including gaps, padding, spaces) must not shrink until user set it to shrink.*
 
 ## Auto-sizing
 
@@ -37,7 +37,7 @@ By the name you can get that `Shrink` fits the length to the smallest possible, 
 So, imagine 1D element with length 480px and 5 children of sizes: `Div(1)`, `Div(2)`, `Div(3)`, `Div(4)` and `Div(5)`. The sum of children divs is 15, 480 / 15 = 32, so 1 div is 32px, thus elements have absolute sizes of `32`, `64`, `96`, `128` and `160` pixels respectively.
 But if our parent element would contain a child with fixed length of 240px, all our division children would spread in remaining 240px and have sizes `16`, `32`, `48`, `64`, `80`.
 
-- Rule #4: `Shrink` length always takes the minimum size children need.
+- __Rule #4__: *`Shrink` length always takes the minimum size children need.*
 > Case #1: `Shrink {Div(1)}` will be zero size
 > Note: It is recommended 
 
@@ -45,11 +45,11 @@ But if our parent element would contain a child with fixed length of 240px, all 
 
 `Div` (sometimes called "fill" being `Div(1)`).
 
-- Rule #5: `Div`s allocated in remaining space when all fixed-size nodes allocated.
+- __Rule #5__: *`Div`s allocated in remaining space when all fixed-size nodes allocated.*
 > Case #2: In `Fixed(100) {Div(1), Fixed(100)}` div will have 0 length.
 > Note: It is recomendded not to mix a lot of `Fixed` and `Div` elements in one parent to avoid overflows.
 
-- Rule #6: When parent length isn't evenly divisible by sum of children `Div`s, the remainder is distributed among children from start.
+- __Rule #6__: *When parent length isn't evenly divisible by sum of children `Div`s, the remainder is distributed among children from the start.*
 
 
 
